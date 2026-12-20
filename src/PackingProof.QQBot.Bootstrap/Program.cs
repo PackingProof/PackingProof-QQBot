@@ -63,7 +63,10 @@ internal static class Program
         };
         foreach (string argument in arguments) startInfo.ArgumentList.Add(argument);
         if (!string.IsNullOrWhiteSpace(runtimeRoot))
+        {
             startInfo.Environment["DOTNET_ROOT"] = runtimeRoot;
+            startInfo.Environment["DOTNET_ROOT_X64"] = runtimeRoot;
+        }
         return startInfo;
     }
 
@@ -123,9 +126,14 @@ internal static class RuntimeLocator
         if (normalized == null) return false;
         try
         {
-            return Directory.Exists(Path.Combine(normalized, "host", "fxr"))
-                && Directory.Exists(Path.Combine(normalized, "shared", "Microsoft.NETCore.App"))
-                && Directory.Exists(Path.Combine(normalized, "shared", "Microsoft.WindowsDesktop.App"));
+            static bool Available(string parent, params string[] required) =>
+                Directory.Exists(parent) && Directory.EnumerateDirectories(parent, "10.*")
+                    .Any(dir => required.All(name => File.Exists(Path.Combine(dir, name))));
+            return Available(Path.Combine(normalized, "host", "fxr"), "hostfxr.dll")
+                && Available(Path.Combine(normalized, "shared", "Microsoft.NETCore.App"),
+                    "Microsoft.NETCore.App.deps.json", "coreclr.dll", "hostpolicy.dll", "System.Private.CoreLib.dll")
+                && Available(Path.Combine(normalized, "shared", "Microsoft.WindowsDesktop.App"),
+                    "Microsoft.WindowsDesktop.App.deps.json", "PresentationFramework.dll");
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {

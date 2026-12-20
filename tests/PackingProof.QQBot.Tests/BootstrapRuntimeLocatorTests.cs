@@ -46,6 +46,8 @@ public sealed class BootstrapRuntimeLocatorTests
         string runtimeRoot = CreateRuntimeLayout(scratch.Path);
 
         Assert.True(RuntimeLocator.IsUsable(runtimeRoot));
+        File.Delete(Path.Combine(runtimeRoot, "shared", "Microsoft.NETCore.App", "10.0.0", "coreclr.dll"));
+        Assert.False(RuntimeLocator.IsUsable(runtimeRoot));
         Assert.False(RuntimeLocator.IsUsable(Path.Combine(scratch.Path, "missing")));
     }
 
@@ -73,6 +75,11 @@ public sealed class BootstrapRuntimeLocatorTests
         Directory.CreateDirectory(Path.Combine(runtimeRoot, "host", "fxr", "10.0.0"));
         Directory.CreateDirectory(Path.Combine(runtimeRoot, "shared", "Microsoft.NETCore.App", "10.0.0"));
         Directory.CreateDirectory(Path.Combine(runtimeRoot, "shared", "Microsoft.WindowsDesktop.App", "10.0.0"));
+        File.WriteAllText(Path.Combine(runtimeRoot, "host", "fxr", "10.0.0", "hostfxr.dll"), "");
+        foreach (string name in new[] { "Microsoft.NETCore.App.deps.json", "coreclr.dll", "hostpolicy.dll", "System.Private.CoreLib.dll" })
+            File.WriteAllText(Path.Combine(runtimeRoot, "shared", "Microsoft.NETCore.App", "10.0.0", name), "");
+        foreach (string name in new[] { "Microsoft.WindowsDesktop.App.deps.json", "PresentationFramework.dll" })
+            File.WriteAllText(Path.Combine(runtimeRoot, "shared", "Microsoft.WindowsDesktop.App", "10.0.0", name), "");
         return runtimeRoot;
     }
 
