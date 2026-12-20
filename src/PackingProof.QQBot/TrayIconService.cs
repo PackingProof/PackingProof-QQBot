@@ -50,7 +50,7 @@ internal sealed class TrayIconService : IDisposable
         _source?.AddHook(WndProc);
         _taskbarCreatedMessage = RegisterWindowMessage("TaskbarCreated");
 
-        (_icon, _ownsIcon) = LoadApplicationIcon();
+        (_icon, _ownsIcon) = LoadApplicationIcon(_hwnd);
         _data = new NOTIFYICONDATA
         {
             cbSize = Marshal.SizeOf<NOTIFYICONDATA>(),
@@ -64,25 +64,19 @@ internal sealed class TrayIconService : IDisposable
         Shell_NotifyIcon(NIM_ADD, ref _data);
     }
 
-    private static (IntPtr Icon, bool OwnsIcon) LoadApplicationIcon()
+    private static (IntPtr Icon, bool OwnsIcon) LoadApplicationIcon(IntPtr hwnd)
     {
-        string? executablePath = Environment.ProcessPath;
-        if (!string.IsNullOrWhiteSpace(executablePath))
+        // 复制窗口的小图标，避免窗口更新 DPI 或关闭时使托盘持有失效的句柄。
+        const int WM_GETICON = 0x007F;
+        const int ICON_SMALL = 0;
+        const int ICON_BIG = 1;
+        foreach (int size in new[] { ICON_SMALL, ICON_BIG })
         {
-            try
-            {
-                if (ExtractIconEx(executablePath, 0, out IntPtr large, out IntPtr small, 1) > 0)
-                {
-                    if (small != IntPtr.Zero) return (small, true);
-                    if (large != IntPtr.Zero) return (large, true);
-                }
-            }
-            catch
-            {
-                // 取不到 exe 图标时退回系统默认图标。
-            }
+            IntPtr source = SendMessage(hwnd, WM_GETICON, new IntPtr(size), IntPtr.Zero);
+            if (source == IntPtr.Zero) continue;
+            IntPtr copy = CopyIcon(source);
+            if (copy != IntPtr.Zero) return (copy, true);
         }
-
         return (LoadIcon(IntPtr.Zero, new IntPtr(IDI_APPLICATION)), false);
     }
 
@@ -217,8 +211,11 @@ internal sealed class TrayIconService : IDisposable
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool PostMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern uint ExtractIconEx(string lpszFile, int nIconIndex, out IntPtr phiconLarge, out IntPtr phiconSmall, uint nIcons);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr CopyIcon(IntPtr icon);
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern IntPtr LoadIcon(IntPtr hInstance, IntPtr lpIconName);

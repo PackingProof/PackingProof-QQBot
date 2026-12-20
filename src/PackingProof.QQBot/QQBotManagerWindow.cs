@@ -43,6 +43,14 @@ internal sealed class QQBotManagerWindow : Window
         _store = store;
         _runtime = runtime;
         Title = "PackingProof QQBot";
+        // 市场版的 Managed 文件没有公开入口图标，窗口和托盘共用内嵌的 QB 图标。
+        using (var icon = typeof(QQBotManagerWindow).Assembly.GetManifestResourceStream("PackingProof.QQBot.app.ico"))
+        {
+            Icon = System.Windows.Media.Imaging.BitmapFrame.Create(
+                icon ?? throw new InvalidOperationException("Missing QB icon"),
+                System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+                System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+        }
         Width = 860;
         Height = 760;
         MinWidth = 720;

@@ -12,9 +12,12 @@
     <SelfContained>false</SelfContained>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>0.0.14</Version>
+    <Version>0.0.15</Version>
     <PublishSingleFile>false</PublishSingleFile>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="app.ico" LogicalName="PackingProof.QQBot.app.ico" />
+  </ItemGroup>
 </Project>
