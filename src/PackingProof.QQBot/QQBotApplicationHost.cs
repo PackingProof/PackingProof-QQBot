@@ -55,6 +55,7 @@ internal sealed class QQBotApplicationHost : IDisposable
         {
             ShowWindow();
         }
+        using var bridge = DesktopBridge.Connect(Exit, ShowWindow, _runtime, _application.Dispatcher);
         _application.Run();
         return 0;
     }

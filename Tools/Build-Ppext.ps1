@@ -60,6 +60,7 @@ try {
     }
     Get-ChildItem -LiteralPath $payloadDirectory -File -Filter "*.pdb" | Remove-Item -Force
 
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "host.json") -Destination $payloadDirectory
     $executablePath = Join-Path $payloadDirectory "PackingProof.QQBot.exe"
     if (-not (Test-Path -LiteralPath $executablePath)) {
         throw "发布输出缺少原生启动器 PackingProof.QQBot.exe"

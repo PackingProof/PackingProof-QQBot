@@ -39,6 +39,11 @@ internal static class Program
                 ShowError("无法启动 QQBot 主程序。");
                 return 1;
             }
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PACKINGPROOF_HOST_CHANNEL")))
+            {
+                process.WaitForExit();
+                return process.ExitCode;
+            }
             return 0;
         }
         catch (Exception exception) when (exception is InvalidOperationException

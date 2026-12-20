@@ -11,6 +11,8 @@ internal static class Program
         var store = new QQBotStateStore();
         try
         {
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PACKINGPROOF_HOST_CHANNEL")))
+                return RunBackground(store);
             return args.FirstOrDefault()?.ToLowerInvariant() switch
             {
                 "--background" => RunBackground(store),
@@ -163,6 +165,7 @@ internal static class Program
         using var singleInstance = new QQBotSingleInstance();
         if (!singleInstance.TryAcquire())
         {
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PACKINGPROOF_HOST_CHANNEL"))) return 73;
             QQBotSingleInstance.TryActivateExisting();
             return 0;
         }

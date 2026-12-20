@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "settings": [],
+  "actions": [
+    { "id": "open", "zh": "打开机器人管理", "en": "Open bot manager", "ja": "ボット管理を開く" }
+  ]
+}
